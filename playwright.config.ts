@@ -1,6 +1,7 @@
-import { defineConfig } from '@playwright/test';
+import { ReporterDescription, defineConfig } from '@playwright/test';
 import { defineBddConfig } from 'playwright-bdd';
 import { loadEnv } from './config/env.loader';
+import { AUTH_FILE } from './config/paths';
 import { TimeoutManager } from './config/timeout.manager';
 
 loadEnv();
@@ -13,28 +14,36 @@ const testDir = defineBddConfig({
   steps: ['steps/**/*.ts', 'tests/fixtures/**/*.ts'],
 });
 
-const authFile = 'storage-state/user.json';
+const FRESH_SESSION = /@fresh-session/;
 
-const extentReporter: [string, object] = ['./src/reporters/extent-reporter.ts', {
+const extentReporter: ReporterDescription = ['./src/reporters/extent-reporter.ts', {
   outputFile: 'playwright-report/extent-report.html',
   reportTitle: 'AQX Trader Automation Report',
   projectName: 'AQX Trader',
   author: 'QA Automation Team',
+  systemInfo: { Environment: TimeoutManager.environment() },
 }];
+
+const reporter: ReporterDescription[] = [
+  [process.env.CI ? 'dot' : 'list'],
+  ['html', { open: 'never' }],
+  extentReporter,
+  ...(process.env.CI ? [['junit', { outputFile: 'results/junit.xml' }] as ReporterDescription] : []),
+];
 
 export default defineConfig({
   testDir,
+  globalSetup: './config/global-setup.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: 2,
   timeout: timeouts.testBudget,
   expect: { timeout: timeouts.assertion },
-  reporter: process.env.CI
-    ? [['dot'], ['html', { open: 'never' }], ['junit', { outputFile: 'results/junit.xml' }], extentReporter]
-    : [['list'], ['html', { open: 'never' }], extentReporter],
+  reporter,
   use: {
     baseURL,
+    browserName: 'chromium',
     actionTimeout: timeouts.action,
     navigationTimeout: timeouts.navigation,
     viewport: { width: 1600, height: 1000 },
@@ -48,14 +57,14 @@ export default defineConfig({
       name: 'chromium',
       dependencies: ['setup'],
       testIgnore: /.*\.setup\.ts/,
-      grepInvert: /@fresh-session/,
-      use: { browserName: 'chromium', storageState: authFile },
+      grepInvert: FRESH_SESSION,
+      use: { storageState: AUTH_FILE },
     },
     {
       name: 'chromium-fresh-session',
       dependencies: ['chromium'],
-      grep: /@fresh-session/,
-      use: { browserName: 'chromium', storageState: { cookies: [], origins: [] } },
+      grep: FRESH_SESSION,
+      use: { storageState: { cookies: [], origins: [] } },
     },
   ],
 });

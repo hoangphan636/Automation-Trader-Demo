@@ -1,10 +1,16 @@
 # Dependencies
 node_modules/
+.npm/
+.pnpm-store/
 
 # Environment and secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Playwright BDD generated specs
 .features-gen/
@@ -12,7 +18,7 @@ node_modules/
 # Auth sessions
 storage-state/
 
-# Test output and reports
+# Test output and reports (Playwright, Extent, JUnit)
 test-results/
 playwright-report/
 blob-report/
@@ -20,20 +26,34 @@ allure-results/
 allure-report/
 results/
 artifacts/
+coverage/
+.nyc_output/
 playwright/.cache/
 
 # Build output
 dist/
 *.tsbuildinfo
 
-# Logs
+# Logs and temp files
 *.log
 npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+.tmp/
+.eslintcache
+
+# Local probes and tool-generated indexes
+scratch/
+.mcig/
+graphify-out/
 
 # OS and editor files
 .DS_Store
 Thumbs.db
+desktop.ini
 .idea/
+*.swp
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
