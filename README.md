@@ -114,10 +114,33 @@ Step screenshots in the Extent report follow `STEP_SCREENSHOT_MODE` in `.env`: `
 - Retries apply on CI only.
 - Credentials live only in `.env` and `storage-state/`, both git-ignored.
 
+## Approach
+
+1. **Recon first.** The app was explored in a real browser; screenshots are in `docs/recon/`. Locators use the app's stable `data-testid` attributes.
+2. **Behavior in Gherkin, mechanics in code.** Feature files state the business rule, steps stay thin, page objects own locators and waits.
+3. **Assert rules, not snapshots.** Prices tick and sessions differ per symbol, so tests check relations (SL/TP price follows the quote, margin follows leverage) and read the schedule and server clock from the page.
+4. **Market-aware.** Order execution needs an open market. What can be verified while it is closed is automated; the rest is queued as ready-to-use Gherkin.
+5. **Stable by design.** One login per run, web-first assertions, no fixed sleeps, 2 workers on the shared account.
+
+## Test results
+
+Latest full run (Saturday, market closed): **67 passed, 0 failed** in 5.5 minutes, plus 8 offline unit tests and a clean type check. Details, per-feature table and product observations: [docs/test-results.md](docs/test-results.md).
+
+## Assumptions and limitations
+
+Key points; the full list is in [docs/assumptions-and-limitations.md](docs/assumptions-and-limitations.md).
+
+- The demo account is dedicated to this suite and server time is GMT +0200.
+- When the market is closed the order button is disabled, so submit, modify, close and bulk close are not automated. They are queued in the backlog.
+- No One-Click Trading control was found in the demo UI.
+- One shared account limits parallelism to 2 workers. Chromium only.
+
 ## Documentation
 
 | Document | Contents |
 |---|---|
+| [docs/test-results.md](docs/test-results.md) | Execution results, pass/fail by feature, issues found |
+| [docs/assumptions-and-limitations.md](docs/assumptions-and-limitations.md) | Assumptions, market closure, demo environment limits |
 | [docs/functional-scope-coverage.md](docs/functional-scope-coverage.md) | Seven functional scope items, what is automated, what is blocked, backlog |
 | [docs/test-data-and-environment.md](docs/test-data-and-environment.md) | Instrument selection, market closure handling, assumptions, observations |
 | [docs/recon/](docs/recon) | Screenshots captured during application reconnaissance |
